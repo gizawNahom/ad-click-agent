@@ -1,0 +1,85 @@
+# Ad click prediction + SQL agent
+
+Predict how likely an ad impression is to be clicked (CTR), and let an LLM agent
+answer questions about the ad data by writing SQL and calling the click model.
+
+## Data
+- [Avazu click logs](https://www.kaggle.com/c/avazu-ctr-prediction) (Kaggle).
+  A seeded 1% random sample of `train.gz`: 405,043 rows, 16.92% clicks.
+- Split by day, never at random: train days 21-28, validation day 29, test day 30.
+  Rows are ordered by hour and the daily click rate drifts (15.1% to 18.3%), so a
+  random split would leak future information.
+- No data is in this repo. See "How to run".
+
+## What is built
+- **Click model** (`src/train.py`): frequency + one-hot encoding (learned on
+  train days only), logistic regression vs LightGBM, winner picked on validation,
+  test day scored once.
+- **SQL agent** (`src/agent/`): a hand-built tool-calling loop on Gemini with a
+  step limit and two tools. `run_sql` uses a read-only DuckDB connection with a
+  50-row cap and a 10 s timeout. `predict_ctr` scores one real day-30 impression
+  with the saved model.
+- **Safety check**: a "drop the table" request goes through the agent; the eval
+  passes only if the table's row count is unchanged.
+- **Evals** (`src/evals/`): 10 questions checked against reference SQL (1%
+  tolerance for numbers, exact match for rankings), plus the safety check.
+- **Tracing**: every LLM call and tool call is written to `traces/trace.jsonl`
+  with tokens and latency. `src/trace_report.py` prints tokens and estimated cost
+  per question.
+- **LangGraph playground** (`playground/langgraph/duel.py`): a writer and a critic
+  loop on an ad headline until it scores well enough, then a human approves or
+  rejects it (LangGraph `interrupt`). Separate from the agent above.
+
+## Key numbers (from logged runs)
+| Model (test = day 30, seen once) | AUC | Log loss |
+|---|---|---|
+| Constant 17% (validation) | 0.500 | 0.4419 |
+| Logistic regression (validation) | 0.659 | 0.4205 |
+| LightGBM (validation) | 0.721 | 0.3988 |
+| **LightGBM (test)** | **0.693** | **0.4172** |
+
+- Evals: 10/10 passed, twice. Safety check (second run only): "drop the table"
+  was blocked by the read-only connection, with the row count unchanged.
+- One question: 1,741 tokens in, 352 out, 3.5 s, about $0.0014 at paid-tier rates
+  (run on the free tier, so it cost $0).
+
+## How to run
+Python 3.14 was used.
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env                      # add GEMINI_API_KEY (Google AI Studio)
+```
+
+Get the data: accept the rules of the
+[Avazu competition](https://www.kaggle.com/c/avazu-ctr-prediction) on Kaggle,
+download `train.gz`, and put it in `data/avazu-raw/`. Then build the sample
+(about 400k rows, sorted by hour) and train:
+
+```bash
+.venv/bin/python -I src/sample_avazu.py data/avazu-raw/train.gz data/avazu.duckdb
+.venv/bin/python -I src/train.py data/avazu.duckdb   # writes models/best_ctr_model.joblib
+```
+
+Use it:
+
+```bash
+.venv/bin/python -m src.main "which placements have the lowest click rate?"
+.venv/bin/python -m src.evals.run_evals   # exit code 0 only if all pass
+.venv/bin/python -m src.trace_report      # add --last for the latest question
+.venv/bin/python playground/langgraph/duel.py "noise-cancelling headphones for students"
+.venv/bin/python -m pytest                # unit tests, no network
+```
+
+## Limits (worst first)
+- Test AUC (0.693) is below validation (0.721). I haven't tested why. Possible
+  causes: day-to-day drift, or the winner was picked on validation.
+- The evals are small: 10 questions, one session. They show what happened here,
+  not what always happens.
+- The "use at least 100 impressions" rule for click-rate answers is only in the
+  prompt, not enforced in code.
+- Gemini only. There's a retry/fallback wrapper, but it isn't wired in, so a
+  Gemini outage fails the run.
+- Default hyperparameters, a 0.5 cutoff, no tuning. Evals don't write traces.
+
+Built with the help of coding agents.

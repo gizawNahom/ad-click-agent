@@ -1,0 +1,22 @@
+# secrets
+.env
+
+# data and models (see README for how to rebuild)
+data/
+*.duckdb
+*.duckdb.wal
+*.gz
+*.csv
+models/
+*.joblib
+
+# traces and run logs
+traces/
+*.jsonl
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
