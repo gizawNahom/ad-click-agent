@@ -3,9 +3,11 @@
 Usage (from repo root): python -m src.calibrate <avazu.duckdb>   # needs results/tuning.json
 """
 import json
+import os
 import sys
 
 import duckdb
+import joblib
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
@@ -57,3 +59,9 @@ if __name__ == "__main__":
     with open("results/calibration.json", "w") as f:
         json.dump(out, f, indent=2)
     print("wrote results/calibration.json")
+
+    # The agent's predict_ctr tool loads this file: tuned model + its encoders + the Platt step.
+    os.makedirs("models", exist_ok=True)
+    joblib.dump({"name": "lightgbm_v2_tuned_platt", "model": model, "counts": counts,
+                 "onehot": onehot, "platt": platt}, "models/best_ctr_model.joblib")
+    print("saved models/best_ctr_model.joblib")

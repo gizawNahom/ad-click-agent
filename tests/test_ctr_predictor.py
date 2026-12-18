@@ -31,7 +31,8 @@ def test_numeric_id_is_accepted_as_string():
     assert tool.run({"id": 1})["probability"] == 0.5
 
 
-@pytest.mark.skipif(not os.path.exists("models/best_ctr_model.joblib"), reason="model not trained here")
+@pytest.mark.skipif(not (os.path.exists("models/best_ctr_model.joblib") and os.path.exists("data/avazu.duckdb")),
+                    reason="model or data not here")
 def test_real_wiring_scores_a_real_test_row():
     tool = build_ctr_predictor()
     row_id = duckdb.connect("data/avazu.duckdb", read_only=True).execute(

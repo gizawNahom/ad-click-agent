@@ -3,6 +3,7 @@ import duckdb
 import joblib
 import pandas as pd
 
+from src.calibrate import apply_platt
 from src.features import TEST_DAY, transform
 
 TRAIN_CLICK_RATE = 0.1706  # click rate on train days (21-28) of the 1% sample
@@ -34,7 +35,7 @@ class PredictCtrTool:
         return {
             "probability": round(self.score(row), 4),
             "base_rate": self.base_rate,
-            "note": "Out-of-time row. Test AUC 0.693: treat as a ranking score, "
+            "note": "Out-of-time row. Test AUC 0.715: treat as a ranking score, "
             "not an exact probability.",
         }
 
@@ -52,6 +53,9 @@ def build_ctr_predictor(db_path="data/avazu.duckdb", model_path="models/best_ctr
         df = pd.DataFrame([row]).infer_objects()  # one row, numeric dtypes restored
         df["hour_of_day"] = df["hour"] % 100
         X = transform(df, saved["counts"], saved["onehot"])
-        return float(saved["model"].predict_proba(X)[0, 1])
+        p = saved["model"].predict_proba(X)[:, 1]
+        if saved.get("platt") is not None:  # V2 file has a calibrator; the V1 file does not
+            p = apply_platt(saved["platt"], p)
+        return float(p[0])
 
     return PredictCtrTool(fetch_row, score)

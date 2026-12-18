@@ -73,7 +73,7 @@ download `train.gz`, and put it in `data/avazu-raw/`. Then build the sample
 .venv/bin/python -I src/sample_avazu.py data/avazu-raw/train.gz data/avazu.duckdb
 .venv/bin/python -m src.train data/avazu.duckdb       # writes models/best_ctr_model.joblib
 .venv/bin/python -m src.tune data/avazu.duckdb        # V2 tuning, ~30 min on 12 cores
-.venv/bin/python -m src.calibrate data/avazu.duckdb   # needs results/tuning.json
+.venv/bin/python -m src.calibrate data/avazu.duckdb   # needs results/tuning.json; replaces the model file with V2
 ```
 
 Use it:
@@ -90,7 +90,6 @@ Use it:
 - Test AUC is below validation (V1: 0.693 vs 0.721; V2: 0.715 vs 0.729 on day 29).
   I haven't tested why. Possible causes: day-to-day drift, or the winner was picked
   on validation.
-- The agent's `predict_ctr` tool still uses the V1 model; the tuned model is not wired in.
 - Probabilities run high (18.7% predicted vs 16.6% actual). Platt fixes about two
   thirds of it; I added it after seeing day 30, so that claim is weaker than a blind test.
 - Early stopping watches the same fold day it is scored on: fold AUCs are slightly
