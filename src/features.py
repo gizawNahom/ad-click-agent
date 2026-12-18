@@ -26,6 +26,23 @@ def load_split(db_path):
     return train, valid, test
 
 
+def time_folds(days, valid_days):
+    """Expanding-window folds: each validation day trains on ALL days strictly before it.
+
+    time_folds([21..29], [27, 28, 29]) -> [([21..26], 27), ([21..27], 28), ([21..28], 29)]
+    """
+    days = sorted(days)
+    folds = []
+    for v in valid_days:
+        if v not in days:
+            raise ValueError(f"validation day {v} is not in the data")
+        train_days = [d for d in days if d < v]
+        if not train_days:
+            raise ValueError(f"validation day {v} has no earlier days to train on")
+        folds.append((train_days, v))
+    return folds
+
+
 def fit_encoders(train):
     """Learn from train only: value counts for FREQ columns, categories for ONEHOT."""
     counts = {c: train[c].value_counts() for c in FREQ}

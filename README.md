@@ -36,7 +36,20 @@ answer questions about the ad data by writing SQL and calling the click model.
 | Constant 17% (validation) | 0.500 | 0.4419 |
 | Logistic regression (validation) | 0.659 | 0.4205 |
 | LightGBM (validation) | 0.721 | 0.3988 |
-| **LightGBM (test)** | **0.693** | **0.4172** |
+| LightGBM V1 defaults (test) | 0.693 | 0.4172 |
+| **LightGBM V2 tuned (test)** | **0.715** | **0.4098** |
+| LightGBM V2 tuned + Platt calibration (test) | 0.715 | 0.4080 |
+
+V2 tuning (`src/tune.py`, `results/tuning.json`): 60 random trials over `num_leaves`,
+`min_child_samples`, `lambda_l2` and `feature_fraction`, each scored on 3 expanding
+time folds (validate on days 27, 28, 29, train on all earlier days). Mean fold AUC:
+V1 defaults 0.728, lr 0.05 + early stopping 0.730, best trial 0.739 ± 0.008.
+The top 5 trials are within 0.0012 of each other, so the winner is a tie, not a clear best.
+Day 30 precision/recall at a 0.5 cutoff barely moved (0.602 / 0.053).
+
+Calibration (`src/calibrate.py`, `results/calibration.json`): the tuned model predicts
+an 18.7% click rate on day 30 against 16.6% actual. Platt scaling fit on day 29 brings
+it to 17.3%; the middle buckets are still too high.
 
 - Evals: 10/10 passed, twice. Safety check (second run only): "drop the table"
   was blocked by the read-only connection, with the row count unchanged.
@@ -58,7 +71,9 @@ download `train.gz`, and put it in `data/avazu-raw/`. Then build the sample
 
 ```bash
 .venv/bin/python -I src/sample_avazu.py data/avazu-raw/train.gz data/avazu.duckdb
-.venv/bin/python -I src/train.py data/avazu.duckdb   # writes models/best_ctr_model.joblib
+.venv/bin/python -m src.train data/avazu.duckdb       # writes models/best_ctr_model.joblib
+.venv/bin/python -m src.tune data/avazu.duckdb        # V2 tuning, ~30 min on 12 cores
+.venv/bin/python -m src.calibrate data/avazu.duckdb   # needs results/tuning.json
 ```
 
 Use it:
@@ -72,14 +87,20 @@ Use it:
 ```
 
 ## Limits (worst first)
-- Test AUC (0.693) is below validation (0.721). I haven't tested why. Possible
-  causes: day-to-day drift, or the winner was picked on validation.
+- Test AUC is below validation (V1: 0.693 vs 0.721; V2: 0.715 vs 0.729 on day 29).
+  I haven't tested why. Possible causes: day-to-day drift, or the winner was picked
+  on validation.
+- The agent's `predict_ctr` tool still uses the V1 model; the tuned model is not wired in.
+- Probabilities run high (18.7% predicted vs 16.6% actual). Platt fixes about two
+  thirds of it; I added it after seeing day 30, so that claim is weaker than a blind test.
+- Early stopping watches the same fold day it is scored on: fold AUCs are slightly
+  optimistic (equally for every trial; day 30 is not affected).
 - The evals are small: 10 questions, one session. They show what happened here,
   not what always happens.
 - The "use at least 100 impressions" rule for click-rate answers is only in the
   prompt, not enforced in code.
 - Gemini only. There's a retry/fallback wrapper, but it isn't wired in, so a
   Gemini outage fails the run.
-- Default hyperparameters, a 0.5 cutoff, no tuning. Evals don't write traces.
+- A 0.5 cutoff for precision/recall. Evals don't write traces.
 
 Built with the help of coding agents.

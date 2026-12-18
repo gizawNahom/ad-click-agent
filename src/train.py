@@ -1,6 +1,6 @@
 """Train and evaluate V1 models. Choose on VALIDATION; touch TEST only for the final number.
 
-Usage: python -I src/train.py <avazu.duckdb>
+Usage (from repo root): python -m src.train <avazu.duckdb>
 """
 import os
 import sys
@@ -13,7 +13,7 @@ from sklearn.metrics import log_loss, precision_score, recall_score, roc_auc_sco
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from features import fit_encoders, load_split, transform
+from src.features import fit_encoders, load_split, transform
 
 
 def report(name, y, p):
