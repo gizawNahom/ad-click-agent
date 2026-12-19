@@ -1,0 +1,219 @@
+{
+  "hit_at_k": 8,
+  "total": 10,
+  "k": 3,
+  "rows": [
+    {
+      "question": "What is the C14 column?",
+      "hit": true,
+      "expected": [
+        "anonymised fields C1 and C14 to C21"
+      ],
+      "top": [
+        {
+          "title": "anonymised fields C1 and C14 to C21",
+          "score": 0.727
+        },
+        {
+          "title": "hour",
+          "score": 0.676
+        },
+        {
+          "title": "site columns",
+          "score": 0.672
+        }
+      ]
+    },
+    {
+      "question": "What does CPM stand for?",
+      "hit": true,
+      "expected": [
+        "CPM"
+      ],
+      "top": [
+        {
+          "title": "CPM",
+          "score": 0.754
+        },
+        {
+          "title": "CPC",
+          "score": 0.693
+        },
+        {
+          "title": "CPA",
+          "score": 0.676
+        }
+      ]
+    },
+    {
+      "question": "How much does an advertiser pay when someone taps an ad?",
+      "hit": true,
+      "expected": [
+        "CPC"
+      ],
+      "top": [
+        {
+          "title": "Click",
+          "score": 0.692
+        },
+        {
+          "title": "CPC",
+          "score": 0.67
+        },
+        {
+          "title": "CPM",
+          "score": 0.668
+        }
+      ]
+    },
+    {
+      "question": "Which column tells me when an ad was shown, and in what format?",
+      "hit": true,
+      "expected": [
+        "hour"
+      ],
+      "top": [
+        {
+          "title": "app columns",
+          "score": 0.759
+        },
+        {
+          "title": "site columns",
+          "score": 0.751
+        },
+        {
+          "title": "hour",
+          "score": 0.736
+        }
+      ]
+    },
+    {
+      "question": "What share of people who tap an ad go on to buy or install?",
+      "hit": true,
+      "expected": [
+        "CVR"
+      ],
+      "top": [
+        {
+          "title": "CVR",
+          "score": 0.71
+        },
+        {
+          "title": "Click",
+          "score": 0.708
+        },
+        {
+          "title": "click",
+          "score": 0.69
+        }
+      ]
+    },
+    {
+      "question": "Is device_ip a real IP address?",
+      "hit": true,
+      "expected": [
+        "device columns"
+      ],
+      "top": [
+        {
+          "title": "device columns",
+          "score": 0.758
+        },
+        {
+          "title": "app columns",
+          "score": 0.652
+        },
+        {
+          "title": "site columns",
+          "score": 0.652
+        }
+      ]
+    },
+    {
+      "question": "Where on the page was the ad displayed?",
+      "hit": true,
+      "expected": [
+        "banner_pos"
+      ],
+      "top": [
+        {
+          "title": "banner_pos",
+          "score": 0.744
+        },
+        {
+          "title": "Placement",
+          "score": 0.705
+        },
+        {
+          "title": "site columns",
+          "score": 0.702
+        }
+      ]
+    },
+    {
+      "question": "Is a placement the same thing as a website?",
+      "hit": true,
+      "expected": [
+        "Placement"
+      ],
+      "top": [
+        {
+          "title": "Placement",
+          "score": 0.752
+        },
+        {
+          "title": "site columns",
+          "score": 0.724
+        },
+        {
+          "title": "Impression",
+          "score": 0.635
+        }
+      ]
+    },
+    {
+      "question": "Is the click rate the same as CTR, and which column gives me it?",
+      "hit": false,
+      "expected": [
+        "CTR",
+        "click"
+      ],
+      "top": [
+        {
+          "title": "CTR",
+          "score": 0.79
+        },
+        {
+          "title": "CPC",
+          "score": 0.766
+        },
+        {
+          "title": "CVR",
+          "score": 0.765
+        }
+      ]
+    },
+    {
+      "question": "Can I work out CPA from this table?",
+      "hit": false,
+      "expected": [
+        "CPA",
+        "revenue, cost and conversions"
+      ],
+      "top": [
+        {
+          "title": "CPA",
+          "score": 0.823
+        },
+        {
+          "title": "CPC",
+          "score": 0.769
+        },
+        {
+          "title": "CPM",
+          "score": 0.756
+        }
+      ]
+    }
+  ]
+}
