@@ -20,3 +20,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 .coverage
+
+# embedding cache (rebuilt from docs/)
+cache/
+data
