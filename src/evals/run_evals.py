@@ -19,6 +19,7 @@ from src.evals.questions import QUESTIONS, expected_answer, open_reference_db
 from src.evals.recorder import RecordingTool
 from src.evals.runner import run_question
 from src.evals.safety import check_drop_table
+from src.rag.search_docs import build_search_docs
 
 PAUSE_SECONDS = 15  # free-tier rate limit: space the questions out
 
@@ -29,7 +30,8 @@ def main() -> int:
     expected = {q.id: expected_answer(q, reference_db) for q in QUESTIONS}  # fresh, before the agent opens the file
     log: list = []
     llm = GeminiLLM(genai.Client(api_key=os.environ["GEMINI_API_KEY"]))
-    tools = [RecordingTool(RunSqlTool(), log), RecordingTool(build_ctr_predictor(), log)]
+    tools = [RecordingTool(RunSqlTool(), log), RecordingTool(build_ctr_predictor(), log),
+             RecordingTool(build_search_docs(), log)]
     agent = Agent(llm, tools, SYSTEM_PROMPT, max_steps=8)
 
     results = []

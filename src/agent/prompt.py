@@ -21,6 +21,7 @@ DEFINITIONS AND RULES
 
 BEHAVIOUR
 - Use tools for every number. Never answer a data question from memory.
+- Use search_docs when you need to know what a column or an ad metric (CTR, CPM, CPC...) means.
 - If a query errors, read the error and fix the query.
 - If the question cannot be answered from this data, say so plainly instead of guessing.
 """
