@@ -57,3 +57,21 @@ def test_a_number_the_prompt_told_the_agent_is_not_invented():
 def test_a_rate_written_as_a_percent_matches_the_tool_fraction():
     log = [{"tool": "run_sql", "args": {}, "result": {"rows": [[0.169]]}}]
     assert invented_numbers("The click rate is 16.9%.", "q", log) == []
+
+
+def test_one_temporary_failure_is_retried_after_waiting():
+    from src.agent.ports import LLMUnavailable
+    from src.evals.unanswerable import ask_with_one_retry
+
+    class Flaky:
+        calls = 0
+
+        def ask(self, question):
+            self.calls += 1
+            if self.calls == 1:
+                raise LLMUnavailable("503")
+            return "ok"
+
+    waited = []
+    assert ask_with_one_retry(Flaky(), "q", sleep=waited.append, wait=60) == "ok"
+    assert waited == [60]

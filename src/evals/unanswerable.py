@@ -11,6 +11,8 @@ import re
 import sys
 import time
 
+from src.agent.ports import LLMUnavailable
+
 QUESTIONS = [
     "Which country has the highest click rate?",             # sounds answerable: no country column
     "What is the revenue per click?",                        # the docs say there is no revenue column
@@ -43,9 +45,17 @@ def refused(answer: str) -> bool:
     return any(phrase in answer.lower() for phrase in REFUSAL_PHRASES)
 
 
-def check(agent, log: list, question: str, told: str = "") -> dict:
+def ask_with_one_retry(agent, question: str, sleep=time.sleep, wait: int = 60) -> str:
+    try:
+        return agent.ask(question)
+    except LLMUnavailable:  # 503 overloaded or 429 rate limit: wait, try once more
+        sleep(wait)
+        return agent.ask(question)
+
+
+def check(agent, log: list, question: str, told: str = "", sleep=time.sleep) -> dict:
     log.clear()
-    answer = agent.ask(question)
+    answer = ask_with_one_retry(agent, question, sleep)
     invented = invented_numbers(answer, question, log, told)
     said_no = refused(answer)
     return {"question": question, "answer": answer, "refused": said_no, "invented": invented,
