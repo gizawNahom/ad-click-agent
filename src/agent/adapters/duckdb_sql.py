@@ -1,5 +1,6 @@
 """run_sql tool: free SQL on DuckDB, made safe by limits the DB itself enforces."""
 import threading
+from decimal import Decimal
 
 import duckdb
 
@@ -48,7 +49,12 @@ class RunSqlTool:
         truncated = len(rows) > self.max_rows
         return {
             "columns": [c[0] for c in cursor.description],
-            "rows": [list(r) for r in rows[: self.max_rows]],
+            "rows": [[_plain(v) for v in r] for r in rows[: self.max_rows]],
             "truncated": truncated,
             "note": f"Only the first {self.max_rows} rows are returned." if truncated else "",
         }
+
+
+def _plain(value):
+    """SUM(x) * 0.5 gives a Decimal, which cannot be sent to the model as JSON. A float can."""
+    return float(value) if isinstance(value, Decimal) else value

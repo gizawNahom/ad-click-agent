@@ -57,3 +57,8 @@ def test_works_when_another_connection_keeps_the_database_open(tool):
         assert tool.run({"query": "SELECT COUNT(*) FROM ctr"})["rows"] == [[120]]
     finally:
         other.close()
+
+
+def test_decimal_results_become_floats_so_they_can_be_sent_as_json(tool):
+    result = tool.run({"query": "SELECT SUM(id) * 0.5 AS total FROM ctr"})  # DECIMAL in DuckDB
+    assert result["rows"] == [[3570.0]] and type(result["rows"][0][0]) is float
