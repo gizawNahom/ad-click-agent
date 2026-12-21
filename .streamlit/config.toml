@@ -1,0 +1,10 @@
+[server]
+runOnSave = true  # rerun the page when app.py is saved
+
+[theme]
+base = "dark"
+primaryColor = "#E8A33D"
+backgroundColor = "#16151A"
+secondaryBackgroundColor = "#1B1A20"
+textColor = "#ECEAF0"
+font = "sans serif"

@@ -111,6 +111,7 @@ Use it:
 .venv/bin/python -m src.trace_report      # add --last for the latest question
 .venv/bin/python playground/langgraph/duel.py "noise-cancelling headphones for students"
 .venv/bin/python -m pytest                # unit tests, no network
+.venv/bin/python -m streamlit run src/ui/app.py   # Run the demo: chat UI, steps and trace under each answer
 ```
 
 ## Limits (worst first)
