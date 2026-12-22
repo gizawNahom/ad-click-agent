@@ -23,6 +23,16 @@ DEMO_PROMPTS = {  # sidebar buttons: one per thing the demo shows
     "Unanswerable (\u201cI don\u2019t know\u201d)": "What is our revenue per click?",
 }
 
+# ChatGPT-like look: no avatars, the user's question in a right-aligned bubble, the answer as plain text.
+# These data-testid names are Streamlit's own; if an upgrade renames them, the avatars simply come back.
+st.markdown("""<style>
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarAssistant"] { display: none; }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    background: var(--secondary-background-color, #1B1A20); border-radius: 18px;
+    width: fit-content; max-width: 75%; margin-left: auto; padding: 0.6rem 1rem;
+}
+</style>""", unsafe_allow_html=True)
+
 with st.sidebar:
     st.title("Click Analyst")
     st.caption("Avazu sample \u00b7 405,043 impressions")

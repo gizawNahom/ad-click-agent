@@ -4,6 +4,8 @@ Predict how likely an ad impression is to be clicked (CTR), and let an LLM agent
 answer questions about the ad data by writing SQL, retrieving from documentation and
 calling the click model.
 
+![Chat UI: a question, the answer, and the opened fold with the timeline, SQL and result table](assets/ui-answer.png)
+
 ## Data
 - [Avazu click logs](https://www.kaggle.com/c/avazu-ctr-prediction) (Kaggle).
   A seeded 1% random sample of `train.gz`: 405,043 rows, 16.92% clicks.
@@ -34,6 +36,8 @@ calling the click model.
   tolerance for numbers, exact match for rankings), plus the safety check.
   `src/rag/retrieval_eval.py` scores retrieval alone; `src/evals/unanswerable.py`
   asks 8 questions the data cannot answer.
+- **Chat UI** (`src/ui/app.py`): Streamlit chat with demo prompts. Each answer has a
+  fold showing the model and tool calls, the SQL and result table, tokens, time and cost.
 - **Tracing**: every LLM call and tool call is written to `traces/trace.jsonl`
   with tokens and latency. `src/trace_report.py` prints tokens and estimated cost
   per question.
@@ -111,7 +115,7 @@ Use it:
 .venv/bin/python -m src.trace_report      # add --last for the latest question
 .venv/bin/python playground/langgraph/duel.py "noise-cancelling headphones for students"
 .venv/bin/python -m pytest                # unit tests, no network
-.venv/bin/python -m streamlit run src/ui/app.py   # Run the demo: chat UI, steps and trace under each answer
+.venv/bin/python -m streamlit run src/ui/app.py   # chat UI: steps and trace under each answer
 ```
 
 ## Limits (worst first)
